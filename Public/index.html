@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f1fb">
+  <meta name="description" content="Una torre, muchos animales y hasta tres amigos. Un pequeño juego de equilibrio para jugar juntos.">
+  <title>Animal Stack · Un poquito más alto</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' rx='24' fill='%23b9a0e8'/%3E%3Ctext x='40' y='57' font-size='49' text-anchor='middle'%3E🐾%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="header">
+    <a class="brand" href="/" aria-label="Animal Stack, inicio"><span class="brand-icon">a<span>·</span></span><span>animal<span class="brand-light">stack</span><small>UN POQUITO MÁS ALTO</small></span></a>
+    <nav><button class="text-button" id="helpButton"><span class="circle-icon">?</span><span>Cómo jugar</span></button><button id="soundButton" class="icon-button" aria-label="Activar sonido" title="Activar sonido">♪<span id="soundOff">×</span></button><span class="connection"><i id="connectionDot"></i><span id="connectionText">Conectando</span></span></nav>
+  </header>
+
+  <main id="home" class="landing">
+    <section class="intro">
+      <span class="eyebrow"><span class="tiny-paw">✿</span> PEQUEÑOS ANIMALES. GRANDES NERVIOS.</span>
+      <h1>La amistad es<br>un <em>equilibrio.</em></h1>
+      <p class="lead">Apila animales, desafía a la gravedad y procura que tus amigos no lo tiren todo.</p>
+      <div class="feature-chips"><span><i>●</i> 1–3 jugadores</span><span>↗ Online o en el mismo equipo</span></div>
+      <section class="play-card" aria-label="Crear o unirse a una partida">
+        <label for="playerName">¿CÓMO TE LLAMAS?</label>
+        <input id="playerName" autocomplete="nickname" maxlength="18" placeholder="Tu nombre" value="">
+        <div class="mode-tabs" role="tablist" aria-label="Modo de juego"><button id="onlineTab" role="tab" aria-selected="true" class="active">Con amigos online</button><button id="localTab" role="tab" aria-selected="false">En este equipo</button></div>
+        <div id="onlineOptions">
+          <button id="createButton" class="primary full">Crear una sala <span>↗</span></button>
+          <div class="divider"><span>¿Ya tienes una invitación?</span></div>
+          <form id="joinForm" class="join-row"><input id="roomCode" aria-label="Código de sala" placeholder="CÓDIGO" maxlength="5" autocomplete="off" spellcheck="false"><button type="submit" class="secondary">Unirme <span>→</span></button></form>
+        </div>
+        <div id="localOptions" hidden>
+          <label for="playerCount">JUGADORES EN ESTE EQUIPO</label>
+          <select id="playerCount"><option value="1">1 · Practicar a mi ritmo</option><option value="2">2 · Un duelo de equilibrio</option><option value="3">3 · Que empiece el caos</option></select>
+          <input id="name2" placeholder="Nombre del jugador 2" maxlength="18" aria-label="Nombre del jugador 2" hidden>
+          <input id="name3" placeholder="Nombre del jugador 3" maxlength="18" aria-label="Nombre del jugador 3" hidden>
+          <button id="localButton" class="primary full">Vamos a apilar <span>→</span></button>
+        </div>
+        <p id="homeError" class="error" role="alert"></p>
+      </section>
+      <p class="small-note">Sin cuentas. Sin descargas. Solo un poquito de pulso.</p>
+    </section>
+    <section class="showcase" aria-label="Ilustración de animales apilados">
+      <span class="floating-note note-top">parece estable… <span>↘</span></span>
+      <canvas id="previewCanvas" width="720" height="900"></canvas>
+      <span class="floating-note note-bottom">¡uno más y ya! <span>✧</span></span>
+      <div class="preview-caption"><span class="live-dot"></span> LA GRAVEDAD NO PERDONA.</div>
+    </section>
+  </main>
+
+  <main id="roomView" class="room-layout" hidden>
+    <section class="arena-wrap">
+      <div class="arena-header"><span id="phaseLabel" class="eyebrow">LA SALA DE ESPERA</span><div class="stats"><span><small>ANIMALES</small><b id="stackCount">00</b></span><span><small>ALTURA MÁX.</small><b><span id="heightCount">0</span><small> m</small></b></span></div></div>
+      <div class="arena" id="arena">
+        <canvas id="gameCanvas" width="720" height="900" tabindex="0" aria-label="Torre de animales. Flechas para mover, Q y E para girar, espacio para soltar."></canvas>
+        <div id="turnBanner" class="turn-banner" role="status"><span id="turnText">Reúne a tu pequeña manada</span><span id="timer" hidden>25 s</span></div>
+        <div id="lobbyHint" class="lobby-hint"><span>✦</span><h2>Las mejores torres<br>se hacen juntos.</h2><p>Invita a tus amigos y prepárate<br>para un equilibrio bastante dudoso.</p></div>
+        <div id="resultPanel" class="result-panel" hidden><span class="result-star">✷</span><span class="eyebrow">FIN DE LA PARTIDA</span><h2 id="resultTitle"></h2><p id="resultText"></p><button id="restartButton" class="primary">Otra torre, otra oportunidad ↗</button><p id="restartWait" class="muted" hidden>El anfitrión puede comenzar otra partida.</p></div>
+        <div class="arena-bottom"><span>✦</span> DESPACITO SE LLEGA MÁS ALTO <span>✦</span></div>
+      </div>
+      <div id="controls" class="controls" hidden>
+        <div class="adjust-controls"><button id="moveLeft" class="control-button" aria-label="Mover a la izquierda">←</button><button id="rotateLeft" class="control-button" aria-label="Girar a la izquierda">↶</button><button id="rotateRight" class="control-button" aria-label="Girar a la derecha">↷</button><button id="moveRight" class="control-button" aria-label="Mover a la derecha">→</button></div>
+        <button id="dropButton" class="primary drop-button">Soltar animal <span>↓</span></button>
+        <p>← → mover <span>·</span> Q / E girar <span>·</span> Espacio soltar</p>
+      </div>
+    </section>
+    <aside class="sidebar">
+      <section class="room-card"><div class="room-card-top"><span class="eyebrow" id="roomType">TU SALA</span><span class="room-badge" id="playerBadge">1 / 3</span></div><div class="code-row"><h2 id="displayCode">_____</h2><button id="copyCode" class="icon-button" aria-label="Copiar código" title="Copiar código">⧉</button></div><button id="inviteButton" class="secondary full">Copiar invitación <span>↗</span></button><p id="inviteHelp" class="muted">Comparte el enlace o el código con tu manada.</p><button id="startButton" class="primary full">Empezar partida <span>→</span></button><p id="waitHost" class="muted" hidden>Esperando a que el anfitrión comience…</p></section>
+      <section class="players-card"><div class="room-card-top"><h3>La manada</h3><span class="muted">3 vidas cada uno</span></div><div id="playerList"></div></section>
+      <section id="nextCard" class="next-card" hidden><span class="eyebrow">EL SIGUIENTE EN SUBIR</span><div><canvas id="nextCanvas" width="130" height="105"></canvas><span><b id="nextName">Capibara</b><small>Con cuidado, por favor.</small></span></div></section>
+      <section class="tip-card"><span>✧</span><p><b>Un consejo de la manada</b><br>Una base ancha es una buena idea. Confiarte demasiado, no tanto.</p></section>
+      <button id="leaveButton" class="text-button leave-button">← Salir de la sala</button>
+    </aside>
+  </main>
+  <footer><span>HECHO PARA PERDER EL EQUILIBRIO JUNTOS.</span><span>Un juego pequeño, una torre infinita <i>✷</i></span></footer>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <dialog id="helpDialog"><button id="closeHelp" class="close-dialog icon-button" aria-label="Cerrar ayuda">×</button><span class="eyebrow">EL ARTE DE NO TIRARLO TODO</span><h2>Uno a uno.<br>Un poquito más alto.</h2><ol><li><b>Crea tu manada.</b> Comparte una sala con hasta 3 jugadores, o jugad por turnos en el mismo equipo.</li><li><b>Busca el equilibrio.</b> Mueve el animal con el ratón o ← →. Gíralo con Q / E o los botones.</li><li><b>Déjalo caer.</b> Pulsa espacio, el botón o haz clic en el tablero. En móvil, arrastra y pulsa «Soltar».</li><li><b>Cuida tus 3 vidas.</b> Si cae uno o más animales en tu turno, pierdes una vida. Gana el último que conserve vidas.</li></ol><p class="muted">Tienes 25 segundos por turno; al terminar se suelta automáticamente. En solitario, intenta superar tu récord de animales. Si se corta la conexión, tienes 25 segundos para volver.</p><button id="gotIt" class="primary full">Entendido, tengo buen pulso ↗</button></dialog>
+  <script src="/socket.io/socket.io.js"></script><script type="module" src="/app.js"></script>
+</body>
+</html>
